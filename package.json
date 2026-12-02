@@ -1,6 +1,6 @@
 {
   "name": "why-not-working",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Works out what a cloned repo needs, checks your machine, and prints the exact steps to get it running.",
   "type": "module",
   "bin": {
@@ -23,6 +23,14 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malsaaaa/WhyNotWorking.git"
+  },
+  "homepage": "https://github.com/malsaaaa/WhyNotWorking#readme",
+  "bugs": {
+    "url": "https://github.com/malsaaaa/WhyNotWorking/issues"
+  },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/semver": "^7.8.0",
