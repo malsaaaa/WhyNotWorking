@@ -154,6 +154,7 @@ export function buildReport(
     for (const s of stale) out.push(`${st.yellow("STALE".padEnd(8))} ${s.installed!.note}  ${st.dim("->")}  ${s.cmd}`);
     for (const w of project.warnings) out.push(`${st.yellow("WARN".padEnd(8))} ${w}`);
     const next = [...plan.filter((p) => !sections.some((s) => runnable(s.cmds).includes(p.cmd))).map((p) => p.cmd), ...steps.filter((s) => s.kind === "run").slice(0, 1).map((s) => s.cmd)];
+    for (const n of project.notes) out.push(`${st.yellow("NOTE".padEnd(8))} ${n}`);
     if (!rows.length && !env) out.unshift(`${st.yellow("NOTE".padEnd(8))} nothing recognised, so nothing was checked`);
     else if (!sections.length && !stale.length) out.unshift(`${st.green("OK".padEnd(8))} nothing to fix`);
     if (next.length) out.push(`${st.dim("then:".padEnd(8))} ${next.join(" ; ")}`);
@@ -187,6 +188,7 @@ export function buildReport(
     );
   }
   for (const w of project.warnings) out.push(...row("warning", w));
+  for (const n of project.notes) out.push(...row("note", n));
 
   if (sections.length) out.push("", st.bold("Fix it, in this order"));
   sections.forEach((s, i) => {

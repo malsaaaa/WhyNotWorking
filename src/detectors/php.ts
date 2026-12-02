@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { validRange } from "semver";
 import type { Detector, Finding, Requirement, Step } from "../types.js";
 import { phpInstalled } from "./installed.js";
-import { has, read } from "./util.js";
+import { first, has, read } from "./util.js";
 
 /** Composer constraints use "," or a space for AND; semver wants a space. Undefined if it is not a range semver understands. */
 const toRange = (c: unknown): string | undefined => {
@@ -50,7 +50,14 @@ function php(dir: string, manifestOnly: boolean): Finding | null {
   else if (has(dir, "index.php"))
     steps.push({ cmd: "php -S localhost:8000", kind: "run", source: "index.php", note: "start the app, then open http://localhost:8000 (XAMPP's Apache works too)" });
 
-  return { ecosystem: "php", requirements, steps, files: [...files, ...(dump ? [dump] : [])] };
+  // wnw cannot see whether a server is running, so say what must be running instead of letting "ready" mislead
+  const readme = first(dir, ["README.md", "readme.md", "README.txt", "README"]);
+  const stack = readme ? read(dir, readme)?.match(/\b(xampp|wamp|mamp|laragon)\b/i)?.[1] : undefined;
+  const notes: string[] = [];
+  if (dump) notes.push("This project needs a MySQL server running, and wnw does not check that. Start MySQL before you open the app.");
+  if (stack) notes.push(`The README sets this project up with ${stack.toUpperCase() === "XAMPP" ? "XAMPP" : stack}: start Apache and MySQL in its control panel and keep the project folder inside its web folder (for XAMPP, htdocs), instead of using php -S.`);
+
+  return { ecosystem: "php", requirements, steps, notes, files: [...files, ...(dump ? [dump] : [])] };
 }
 
 export const detectPhp: Detector = (dir) => php(dir, false);

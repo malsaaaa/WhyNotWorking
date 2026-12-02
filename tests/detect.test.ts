@@ -124,3 +124,17 @@ describe("php bundled libraries", () => {
     expect(req(detect(d), "php").map((r) => r.range)).toEqual([undefined]);
   });
 });
+
+describe("php notes", () => {
+  it("a .sql dump means a MySQL server must be running; a README naming XAMPP says so", () => {
+    const d = mkdtempSync(join(tmpdir(), "wnw-note-"));
+    writeFileSync(join(d, "index.php"), "<?php");
+    writeFileSync(join(d, "app.sql"), "");
+    writeFileSync(join(d, "README.md"), "1. Install XAMPP");
+    const n = detect(d).notes;
+    expect(n).toHaveLength(2);
+    expect(n[0]).toMatch(/MySQL server running/);
+    expect(n[1]).toMatch(/XAMPP.*htdocs/);
+    expect(detect("tests/fixtures/php-composer").notes).toEqual([]);
+  });
+});

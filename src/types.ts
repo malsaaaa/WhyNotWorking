@@ -19,6 +19,7 @@ export interface Finding {
   requirements?: Requirement[];
   steps?: Step[];
   auxiliary?: boolean; // only side tooling (optional) when another ecosystem is the real project
+  notes?: string[]; // things the user must know that wnw cannot check (a running database ...)
   files: string[]; // files read, relative to the project dir
   envExample?: string;
   readme?: string;
@@ -35,4 +36,5 @@ export interface Project {
   readme?: string;
   files: string[];
   warnings: string[];
+  notes: string[];
 }

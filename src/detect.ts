@@ -122,5 +122,6 @@ export function detect(dir: string): Project {
     readme: findings.find((f) => f.readme)?.readme,
     files: findings.flatMap((f) => f.files),
     warnings,
+    notes: [...new Set(findings.flatMap((f) => f.notes ?? []))],
   };
 }

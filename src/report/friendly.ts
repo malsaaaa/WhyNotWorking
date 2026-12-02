@@ -159,6 +159,11 @@ export function friendlyReport(d: FriendlyData, st: Style): string[] {
     }
   }
 
+  if (project.notes.length) {
+    out.push("", st.bold("Keep in mind (wnw cannot check these)"));
+    for (const n of project.notes) out.push(...wrap(n, st.width, "  - ", "    "));
+  }
+
   const aiSteps = steps.some((s) => s.source.includes("AI"));
   if (aiSteps) out.push("", ...tag("NOTE", "These steps were suggested by AI from the README. Read them before you run anything."));
 
