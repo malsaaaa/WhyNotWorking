@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/malsaaaa/WhyNotWorking/main/assets/logo.svg" alt="WhyNotWorking logo: a terminal prompt followed by a question mark" width="120">
+</p>
+
 # WhyNotWorking (`wnw`)
 
 You cloned a repo and it won't run. Run `wnw` inside it. It works out what the project needs, checks what is missing on your machine, and prints the exact steps to get it running.
