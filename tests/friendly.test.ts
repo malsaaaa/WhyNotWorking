@@ -32,7 +32,7 @@ describe("friendly report (the default)", () => {
   it("says up front how many things need fixing, in plain words", async () => {
     const t = (await friendly("node-pnpm", { node: "22.14.0" })).replace(/\s+/g, " ");
     expect(t).toContain("3 things to fix before this project can run.");
-    expect(t).toContain("FIX Node.js 22.14.0 is installed, but the project needs Node.js version 20 (20.11 or newer) and 18 to 20");
+    expect(t).toContain("FIX Node.js 22.14.0 is installed, but the project needs Node.js 20.11 or newer and 18 to 20");
     expect(t).toContain("FIX pnpm is not installed");
     expect(t).toContain("This project needs a .env file");
   });

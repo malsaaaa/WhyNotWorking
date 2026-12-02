@@ -3,6 +3,7 @@ export interface Requirement {
   range?: string; // semver range; absent = any version will do
   source: string; // file that said so, e.g. "package.json engines"
   optional?: boolean; // e.g. Docker/make next to a normal toolchain
+  pin?: string; // the exact version a project pins in .nvmrc: range is then ">=pin" (newer usually works)
 }
 
 export interface Step {

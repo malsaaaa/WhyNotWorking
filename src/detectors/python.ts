@@ -28,6 +28,8 @@ export const detectPython: Detector = (dir) => {
   const requirements: Requirement[] = [];
   const steps: Step[] = [];
   let python: Requirement | undefined;
+  const win = process.platform === "win32";
+  let py = win ? "python" : "python3"; // how to start Python for this project: through its poetry/uv/pipenv/venv
 
   if (pyVersion && /^\d+(\.\d+){0,2}$/.test(pyVersion)) {
     files.push(".python-version");
@@ -52,8 +54,10 @@ export const detectPython: Detector = (dir) => {
   if (poetry || has(dir, "poetry.lock")) {
     requirements.push({ tool: "poetry", source: "pyproject.toml" });
     steps.push({ cmd: "poetry install", kind: "install", source: "pyproject.toml" });
+    py = "poetry run python";
   } else if (has(dir, "uv.lock")) {
     requirements.push({ tool: "uv", source: "uv.lock" });
+    py = "uv run python";
     steps.push({
       cmd: "uv sync",
       kind: "install",
@@ -63,13 +67,14 @@ export const detectPython: Detector = (dir) => {
   } else if (pipfile !== undefined) {
     requirements.push({ tool: "pipenv", source: "Pipfile" });
     steps.push({ cmd: "pipenv install", kind: "install", source: "Pipfile" });
+    py = "pipenv run python";
   } else if (hasReqs || pyproject !== undefined) {
     // Always through a project venv, and by calling the venv's python directly: activation does not
     // survive between separate commands, so a bare "pip install" would hit the global Python.
     const source = hasReqs ? "requirements.txt" : "pyproject.toml";
     const name = venv.name ?? ".venv";
-    const win = process.platform === "win32";
-    if (!venv.name) steps.push({ cmd: `${win ? "python" : "python3"} -m venv ${name}`, kind: "install", source });
+    py = win ? `${name}\\Scripts\\python` : `${name}/bin/python`;
+    if (!venv.name) steps.push({ cmd: `${win ? "python" : "python3"} -m venv ${name}`, kind: "install", source, note: "create a virtual environment (a private place for this project's packages)" });
     steps.push({
       cmd: `${win ? `${name}\\Scripts\\python` : `${name}/bin/python`} -m pip install ${hasReqs ? "-r requirements.txt" : "-e ."}`,
       kind: "install",
@@ -82,6 +87,17 @@ export const detectPython: Detector = (dir) => {
       source,
       note: "activate the venv in YOUR terminal before running anything (wnw --run cannot do this for you)",
     });
+  }
+
+  // how to start it: Django's manage.py, else the usual entry-point file names
+  const entry = ["main.py", "app.py", "run.py"].find((f) => has(dir, f));
+  if (has(dir, "manage.py")) {
+    steps.push(
+      { cmd: `${py} manage.py migrate`, kind: "run", source: "manage.py", note: "create the database tables" },
+      { cmd: `${py} manage.py runserver`, kind: "run", source: "manage.py", note: "start the Django server, then open http://127.0.0.1:8000" },
+    );
+  } else if (entry) {
+    steps.push({ cmd: `${py} ${entry}`, kind: "run", source: entry, note: "start the app (check the README if it needs arguments)" });
   }
 
   return { ecosystem: "python", requirements, steps, files };

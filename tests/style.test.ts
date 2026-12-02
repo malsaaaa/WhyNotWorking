@@ -54,7 +54,7 @@ describe("--short", () => {
   it("one line per problem, with the fix on the same line", async () => {
     const r = await report({ mode: "short" });
     const lines = r.text.split("\n");
-    expect(lines[0]).toMatch(/^WRONG\s+node 22\.14\.0, needs \^20\.11\.0 and >=18 <21\s+->\s+nvm install 20\.11\.0 ; nvm use 20\.11\.0$/);
+    expect(lines[0]).toMatch(/^WRONG\s+node 22\.14\.0, needs >=20\.11\.0 and >=18 <21\s+->\s+nvm install 20\.11\.0 ; nvm use 20\.11\.0$/);
     expect(lines[1]).toMatch(/^MISSING\s+pnpm not found \(needs \^9\.1\.0\)\s+->\s+npm install -g pnpm@9\.1\.0$/);
     expect(lines[2]).toMatch(/^MISSING\s+2 \.env keys missing \(API_KEY, DB_URL\)\s+->\s+copy \.env\.example \.env$/);
     expect(lines[3]).toMatch(/^then:\s+pnpm install ; pnpm run build ; pnpm run dev$/);

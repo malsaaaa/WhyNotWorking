@@ -10,6 +10,9 @@ type Table = Record<string, Fix>;
 
 const at = (t?: Target) => (t ? `@${t.v}` : "");
 const pyMinor = (t?: Target) => (t ? `${t.major}.${t.minor}` : "3.13");
+// Python is already installed but the wrong version: installing another does not change which `python` runs.
+const pyHint = (t: Target | undefined, missing: boolean, run: string) =>
+  missing ? [] : [`# a new version is installed next to your old one. For this project run Python as "${run}" instead of "python"`];
 const jdk = (t?: Target) => Math.max(t?.major ?? 0, 17); // range is always ">=N": LTS floor of 17
 
 const common: Table = {
@@ -33,7 +36,7 @@ const win: Table = {
   mysql: () => ["winget install Oracle.MySQL"],
   rust: (_t, missing) =>
     missing ? ["winget install Rustlang.Rustup", "# open a NEW terminal, then:", "rustup default stable"] : ["rustup update"],
-  python: (t) => [`winget install Python.Python.${pyMinor(t)}`],
+  python: (t, missing) => [`winget install Python.Python.${pyMinor(t)}`, ...pyHint(t, missing, `py -${pyMinor(t)}`)],
   java: (t) => [`winget install EclipseAdoptium.Temurin.${jdk(t)}.JDK`],
   maven: () => ["winget install Apache.Maven"],
   gradle: () => ["winget install Gradle.Gradle"],
@@ -50,7 +53,7 @@ const mac: Table = {
   composer: () => ["brew install composer"],
   mysql: () => ["brew install mysql"],
   rust: (_t, missing) => (missing ? ["brew install rustup", "rustup default stable"] : ["rustup update"]),
-  python: (t) => [`brew install python@${pyMinor(t)}`],
+  python: (t, missing) => [`brew install python@${pyMinor(t)}`, ...pyHint(t, missing, `python${pyMinor(t)}`)],
   java: (t) => [`brew install --cask temurin@${jdk(t)}`],
   maven: () => ["brew install maven"],
   gradle: () => ["brew install gradle"],
@@ -69,7 +72,7 @@ const linux: Table = {
   mysql: () => ["sudo apt install mysql-server"],
   rust: (_t, missing) =>
     missing ? ["sudo apt install rustc cargo", "# for a newer Rust, use rustup instead: https://rustup.rs"] : ["rustup update"],
-  python: (t) => [`sudo apt install python${pyMinor(t)}`],
+  python: (t, missing) => [`sudo apt install python${pyMinor(t)}`, ...pyHint(t, missing, `python${pyMinor(t)}`)],
   java: (t) => [`sudo apt install openjdk-${jdk(t)}-jdk`],
   maven: () => ["sudo apt install maven"],
   gradle: () => ["sudo apt install gradle"],

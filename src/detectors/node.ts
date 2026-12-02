@@ -23,7 +23,9 @@ export const detectNode: Detector = (dir) => {
     files.push(versionFile);
     const v = read(dir, versionFile)!.trim().replace(/^v/, "");
     // "lts/*", "node" etc. are aliases: needs node, version unknown
-    requirements.push({ tool: "node", range: /^\d/.test(v) ? v : undefined, source: versionFile });
+    // a pinned version file is the team's preferred Node, not a ceiling: newer majors are allowed but get a note
+    const pin = /^\d/.test(v) ? v : undefined;
+    requirements.push({ tool: "node", range: pin && `>=${pin}`, pin, source: versionFile });
   }
 
   let tooling = false;

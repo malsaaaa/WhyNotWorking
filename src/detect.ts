@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { detectConfigExample } from "./detectors/config.js";
 import { detectDocker } from "./detectors/docker.js";
 import { detectEnv } from "./detectors/env.js";
 import { detectGo } from "./detectors/go.js";
@@ -10,9 +11,11 @@ import { detectNode } from "./detectors/node.js";
 import { detectPython } from "./detectors/python.js";
 import { detectPhp, detectPhpManifest } from "./detectors/php.js";
 import { detectReadme } from "./detectors/readme.js";
+import { has } from "./detectors/util.js";
 import type { Detector, Finding, Project } from "./types.js";
 
-const detectors = [detectNode, detectPython, detectJava, detectGo, detectRust, detectPhp, detectDocker, detectMake, detectEnv, detectReadme];
+// php first: composer install comes before npm install in a Laravel project
+const detectors = [detectPhp, detectNode, detectPython, detectJava, detectGo, detectRust, detectConfigExample, detectDocker, detectMake, detectEnv, detectReadme];
 const subDetectors: Detector[] = [detectNode, detectPython, detectJava, detectGo, detectRust, detectPhpManifest];
 // Docker/make next to a real toolchain are a convenience, not a requirement.
 const AUX = new Set(["docker", "make"]);
@@ -20,7 +23,9 @@ const AUX = new Set(["docker", "make"]);
 const SKIP = new Set(["node_modules", "dist", "build", "target", "vendor", "venv", "env", "out", "coverage", "__pycache__"]);
 // Example/doc/test projects must not impose requirements on the real project (flask's examples/, vite's docs/).
 // shortcut: they are scanned only when nothing else is found, so a docs-only repo still works.
-const SIDE = new Set(["docs", "doc", "examples", "example", "samples", "sample", "playground", "playgrounds", "demo", "demos", "test", "tests", "e2e", "fixtures", "benchmarks", "benchsuite", "fuzz"]);
+const SIDE = new Set(["docs", "doc", "examples", "example", "samples", "sample", "playground", "playgrounds", "demo", "demos", "test", "tests", "e2e", "fixtures", "benchmarks", "benchsuite", "fuzz",
+  // bundled or optional components (unikraft's lib/ukrust), not requirements of the project itself
+  "lib", "libs", "third_party", "thirdparty", "external", "extern", "contrib", "deps"]);
 const MAX_SUBPROJECTS = 20;
 
 /**
@@ -35,6 +40,15 @@ function subdirs(root: string, side: boolean): string[] {
       .map((e) => (rel ? `${rel}/${e.name}` : e.name));
   const level1 = dirs("", (n) => SIDE.has(n) === side);
   return [...level1, ...level1.flatMap((d) => dirs(d, (n) => side || !SIDE.has(n)))];
+}
+
+const JAVA_MANIFESTS = ["pom.xml", "build.gradle", "build.gradle.kts"];
+/** Is any folder above rel (up to and including the project root) itself a maven/gradle build? */
+function inJavaBuild(root: string, rel: string): boolean {
+  for (let p = dirname(rel); ; p = dirname(p)) {
+    if (JAVA_MANIFESTS.some((m) => has(join(root, p === "." ? "" : p), m))) return true;
+    if (p === ".") return false;
+  }
 }
 
 const cd = (rel: string, cmd: string) =>
@@ -57,6 +71,9 @@ function detectSubprojects(root: string, rootEcosystems: Set<string>, warnings: 
         warnings.push(`${rel}: ${(e as Error).message}`);
       }
       if (!f) continue;
+      // A java manifest inside another java build is a module of it: it never has its own mvnw/gradlew,
+      // so it must not make maven/gradle a requirement. Its java version still counts.
+      if (f.ecosystem === "java" && inJavaBuild(root, rel)) f = { ...f, requirements: f.requirements?.filter((r) => r.tool === "java"), steps: [] };
       // shortcut: nested composer.json under a PHP root is taken to be a bundled library (TCPDF), not a second app
       if (f.ecosystem === "php" && rootEcosystems.has("php")) continue;
       const keepSteps = !rootEcosystems.has(f.ecosystem ?? "");

@@ -13,6 +13,7 @@ export interface Row {
   ranges: string[];
   sources: string[];
   optional: boolean;
+  pin?: string;
 }
 
 const SEVERITY: Status[] = ["missing", "wrong-version", "unknown", "ok"];
@@ -29,15 +30,32 @@ function group(checks: CheckResult[]): Row[] {
     if (range && !row.ranges.includes(range)) row.ranges.push(range);
     if (!row.sources.includes(r.source)) row.sources.push(r.source);
     row.optional &&= !!r.optional;
+    row.pin ??= r.pin;
     rows.set(r.tool, row);
+  }
+  for (const r of rows.values()) {
+    // several plain minimums are one requirement: the highest (java modules often state 8, 9 and 17)
+    if (r.ranges.length > 1 && r.ranges.every((x) => /^>=\d+(\.\d+){0,2}$/.test(x))) {
+      r.ranges = [r.ranges.reduce((a, b) => (semver.gt(semver.coerce(b)!, semver.coerce(a)!) ? b : a))];
+    }
   }
   return [...rows.values()];
 }
 
 /** Lowest version satisfying ALL the ranges the project states for this tool. */
-export function targetFor(ranges: string[]): Target | undefined {
+export function targetFor(ranges: string[], tool?: string): Target | undefined {
   if (!ranges.length) return undefined;
   const simple = ranges.filter((r) => !r.includes("||")); // semver can't AND "||" ranges by joining
+  if (tool === "python") {
+    // ">=3.10 <3.13": install 3.12, the newest allowed (the lowest, 3.10, may already be end-of-life).
+    // shortcut: only a "<X.Y" bound with Y>0 is used; "<4" keeps the lowest.
+    const j = simple.join(" ");
+    const hi = semver.validRange(j) ? new semver.Range(j).set[0].find((c) => c.operator === "<" && c.semver.minor > 0 && c.semver.patch === 0) : undefined;
+    if (hi) {
+      const minor = hi.semver.minor - 1;
+      if (semver.satisfies(`${hi.semver.major}.${minor}.99`, j)) return { v: `${hi.semver.major}.${minor}`, major: hi.semver.major, minor };
+    }
+  }
   for (const r of [simple.join(" "), ranges[0]]) {
     const min = r && semver.validRange(r) ? semver.minVersion(r) : null;
     if (min) {
@@ -112,9 +130,9 @@ export function buildReport(
   const hasEnvFix = !!env?.missing.length;
   const sections: { title: string; cmds: string[]; short: string; row?: Row; target?: Target }[] = fixes.map((r) => ({
     row: r,
-    target: targetFor(r.ranges),
+    target: targetFor(r.ranges, r.tool),
     title: `${r.tool} (${r.status === "missing" ? "missing" : "wrong version"})`,
-    cmds: fixFor(r.tool, targetFor(r.ranges), r.status === "missing", platform),
+    cmds: fixFor(r.tool, targetFor(r.ranges, r.tool), r.status === "missing", platform),
     short: brief(r),
   }));
   if (env && hasEnvFix) {
@@ -209,7 +227,7 @@ export function buildReport(
 
   if (optional.length) {
     out.push("", st.bold("Optional (only if you want that route)"));
-    for (const r of optional) out.push(`  ${r.tool}: ${fixFor(r.tool, targetFor(r.ranges), true, platform).join(" ; ")}`);
+    for (const r of optional) out.push(`  ${r.tool}: ${fixFor(r.tool, targetFor(r.ranges, r.tool), true, platform).join(" ; ")}`);
   }
   out.push("", ...wrap("wnw only prints these commands. 'wnw --run' offers to run them one by one, asking before each.", st.width, "", "").map(st.dim));
   return result(out);

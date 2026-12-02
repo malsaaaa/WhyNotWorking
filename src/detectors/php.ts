@@ -46,7 +46,14 @@ function php(dir: string, manifestOnly: boolean): Finding | null {
       note: "create an empty database first, then import this file (or phpMyAdmin > Import)",
     });
   }
-  if (has(dir, "artisan")) steps.push({ cmd: "php artisan serve", kind: "run", source: "artisan" });
+  const laravel = has(dir, "artisan");
+  if (laravel) {
+    steps.push(
+      { cmd: "php artisan key:generate", kind: "install", source: "artisan", note: "generate the app's secret key (your .env file must exist first)" },
+      { cmd: "php artisan migrate", kind: "run", source: "artisan", note: "create the database tables (the database in .env must exist and be running)" },
+      { cmd: "php artisan serve", kind: "run", source: "artisan", note: "start the Laravel server, then open http://localhost:8000" },
+    );
+  }
   else if (has(dir, "index.php"))
     steps.push({ cmd: "php -S localhost:8000", kind: "run", source: "index.php", note: "start the app, then open http://localhost:8000 (XAMPP's Apache works too)" });
 
@@ -54,6 +61,7 @@ function php(dir: string, manifestOnly: boolean): Finding | null {
   const readme = first(dir, ["README.md", "readme.md", "README.txt", "README"]);
   const stack = readme ? read(dir, readme)?.match(/\b(xampp|wamp|mamp|laragon)\b/i)?.[1] : undefined;
   const notes: string[] = [];
+  if (laravel) notes.push("Laravel needs a database. Put its connection details in the DB_ lines of .env and make sure that database server is running. wnw cannot check this.");
   if (dump) notes.push("This project needs a MySQL server running, and wnw does not check that. Start MySQL before you open the app.");
   if (stack) notes.push(`The README sets this project up with ${stack.toUpperCase() === "XAMPP" ? "XAMPP" : stack}: start Apache and MySQL in its control panel and keep the project folder inside its web folder (for XAMPP, htdocs), instead of using php -S.`);
 

@@ -16,7 +16,7 @@ describe("buildReport", () => {
   it("node-pnpm on Windows: merges both node ranges, node before pnpm, env, then steps", async () => {
     const r = await report("node-pnpm", { node: "22.14.0" });
     expect(r.ok).toBe(false);
-    expect(r.text).toContain("node 22.14.0 installed, needs ^20.11.0 and >=18 <21");
+    expect(r.text).toContain("node 22.14.0 installed, needs >=20.11.0 and >=18 <21");
     const order = ["nvm install 20.11.0", "npm install -g pnpm@9.1.0", "copy .env.example .env", "pnpm install", "pnpm run dev"].map((s) => r.text.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

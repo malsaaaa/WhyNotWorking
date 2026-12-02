@@ -1,4 +1,5 @@
 import { basename } from "node:path";
+import semver from "semver";
 import type { EnvResult } from "../checks/env.js";
 import type { Project, Step } from "../types.js";
 import type { Row } from "./report.js";
@@ -54,12 +55,12 @@ export interface FriendlyData {
   platform: NodeJS.Platform;
 }
 
-function stepLabel(s: Step, recommended: Step | undefined): string | undefined {
+function stepLabel(s: Step, recommended: Step | undefined, alt = false): string | undefined {
   if (s.note) return s.note;
   if (s.kind === "install") return s.installed?.state === "stale" ? "reinstall the project's packages (they are out of date)" : "install the project's packages";
   if (s.kind === "build") return "build the project (make a production version)";
   if (s.kind === "test") return "run the tests (optional)";
-  if (/compose/.test(s.cmd)) return "start everything in Docker containers";
+  if (/compose/.test(s.cmd)) return `start everything in Docker containers${alt ? " (an alternative to the steps above, not an extra step)" : ""}`;
   const use = s === recommended ? " (use this one to begin)" : "";
   if (/\bdev\b/.test(s.cmd)) return `start the app for development${use}`;
   if (/\bstart\b/.test(s.cmd)) return `start the app, usually after a build${use}`;
@@ -93,7 +94,12 @@ export function friendlyReport(d: FriendlyData, st: Style): string[] {
   out.push(st.bold("What I found"));
   for (const r of rows) {
     const need = needs(r);
-    if (r.status === "ok") out.push(...tag("OK", `${nice(r.tool)} ${r.found} is installed${need ? ` (the project needs ${need})` : ""}`));
+    if (r.status === "ok") {
+      out.push(...tag("OK", `${nice(r.tool)} ${r.found} is installed${need ? ` (the project needs ${need})` : ""}`));
+      if (r.pin && r.found && semver.major(r.found) > (semver.coerce(r.pin)?.major ?? Infinity)) {
+        out.push(...tag("NOTE", `The project is written for ${nice(r.tool)} ${r.pin} and you have a newer one. That usually works. If something breaks, switch to ${r.pin}.`));
+      }
+    }
     else if (r.status === "unknown") out.push(...tag("NOTE", `I could not check ${nice(r.tool)}${need ? ` (the project needs ${need})` : ""}`));
     else if (r.optional) {
       out.push(...tag("SKIP", `${nice(r.tool)} is not installed. You only need it to ${WHY_OPTIONAL[r.tool] ?? "use an alternative way of running the project"}, so you can skip it.`));
@@ -151,10 +157,15 @@ export function friendlyReport(d: FriendlyData, st: Style): string[] {
   if (!steps.length) {
     out.push(`  I could not work out the setup steps from the project files${project.readme ? `; look in ${project.readme}` : ""}.`);
   } else {
-    const recommended = steps.find((s) => s.kind === "run" && /\bdev\b/.test(s.cmd)) ?? steps.find((s) => s.kind === "run" && !s.note && !/compose/.test(s.cmd));
+    // a skipped (not installed) make cannot run the make shortcuts, so they are never the recommended start
+    const noMake = rows.some((r) => r.tool === "make" && r.status === "missing");
+    const isMake = (s: Step) => noMake && /^make\b/.test(s.cmd);
+    const usable = steps.filter((s) => !isMake(s));
+    const recommended = usable.find((s) => s.kind === "run" && /\bdev\b/.test(s.cmd)) ?? usable.find((s) => s.kind === "run" && !s.note && !/compose/.test(s.cmd));
     const w = Math.min(Math.max(...steps.map((s) => s.cmd.length)), 44);
     for (const s of steps) {
-      const label = stepLabel(s, recommended);
+      const base = stepLabel(s, recommended, project.ecosystems.some((e) => e !== "docker" && e !== "make"));
+      const label = isMake(s) ? `${base ?? "run the project"} (needs make, which is not installed)` : base;
       out.push(`  ${s.cmd.padEnd(w)}${label ? st.dim(`  # ${label}`) : ""}`);
     }
   }

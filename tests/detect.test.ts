@@ -12,7 +12,7 @@ describe("detect", () => {
   it("node + pnpm: engines, nvmrc, packageManager, scripts, env, readme", () => {
     const p = fx("node-pnpm");
     expect(p.ecosystems).toEqual(["node"]);
-    expect(req(p, "node").map((r) => r.range)).toEqual(["20.11.0", ">=18 <21"]);
+    expect(req(p, "node").map((r) => r.range)).toEqual([">=20.11.0", ">=18 <21"]); // .nvmrc is a preference (>=), engines is the limit
     expect(req(p, "pnpm")[0].range).toBe("9.1.0");
     expect(p.steps.map((s) => s.cmd)).toEqual(["pnpm install", "pnpm run build", "pnpm run dev"]);
     expect(p.envExample).toBe(".env.example");
@@ -103,7 +103,7 @@ describe("php", () => {
     const p = fx("php-composer");
     expect(req(p, "php")[0].range).toBe("^8.2");
     expect(req(p, "composer")).toHaveLength(1);
-    expect(p.steps.map((s) => s.cmd)).toEqual(["composer install", "php artisan serve"]);
+    expect(p.steps.map((s) => s.cmd)).toEqual(["composer install", "php artisan key:generate", "php artisan migrate", "php artisan serve"]);
   });
 
   it("an empty composer.json ({}) needs no composer", () => {
@@ -135,6 +135,6 @@ describe("php notes", () => {
     expect(n).toHaveLength(2);
     expect(n[0]).toMatch(/MySQL server running/);
     expect(n[1]).toMatch(/XAMPP.*htdocs/);
-    expect(detect("tests/fixtures/php-composer").notes).toEqual([]);
+    expect(detect("tests/fixtures/php-composer").notes).toHaveLength(1); // only the Laravel database note, no MySQL/XAMPP ones
   });
 });
