@@ -1,0 +1,11 @@
+{
+  "machine": {
+    "node": "22.14.0"
+  },
+  "problems": [
+    "wrong-version:node",
+    "missing:pnpm",
+    "env:API_KEY",
+    "env:DB_URL"
+  ]
+}

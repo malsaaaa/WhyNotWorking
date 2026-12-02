@@ -1,0 +1,46 @@
+{
+  "name": "why-not-working",
+  "version": "0.2.0",
+  "description": "Works out what a cloned repo needs, checks your machine, and prints the exact steps to get it running.",
+  "type": "module",
+  "bin": {
+    "wnw": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "wnw": "node dist/cli.js",
+    "eval": "vitest run tests/eval.test.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/semver": "^7.8.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "semver": "^7.8.6",
+    "zod": "^4.6.7"
+  },
+  "keywords": [
+    "onboarding",
+    "setup",
+    "environment",
+    "doctor",
+    "cli",
+    "developer-tools",
+    "dependencies",
+    "troubleshooting"
+  ]
+}

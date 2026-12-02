@@ -1,0 +1,8 @@
+{
+  "machine": {
+    "python": "3.13.1"
+  },
+  "problems": [
+    "missing:poetry"
+  ]
+}

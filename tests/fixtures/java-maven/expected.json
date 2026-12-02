@@ -1,0 +1,8 @@
+{
+  "machine": {
+    "java": "17.0.1"
+  },
+  "problems": [
+    "missing:maven"
+  ]
+}

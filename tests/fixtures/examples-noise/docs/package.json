@@ -1,0 +1,9 @@
+{
+  "name": "d",
+  "engines": {
+    "node": ">=99"
+  },
+  "dependencies": {
+    "a": "1"
+  }
+}

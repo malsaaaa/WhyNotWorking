@@ -1,0 +1,9 @@
+{
+  "name": "y",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node ."
+  }
+}

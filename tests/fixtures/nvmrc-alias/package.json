@@ -1,0 +1,6 @@
+{
+  "name": "n",
+  "scripts": {
+    "start": "node ."
+  }
+}

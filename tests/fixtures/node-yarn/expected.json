@@ -1,0 +1,9 @@
+{
+  "machine": {
+    "node": "18.19.0",
+    "yarn": "1.22.19"
+  },
+  "problems": [
+    "wrong-version:node"
+  ]
+}

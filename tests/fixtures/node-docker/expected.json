@@ -1,0 +1,8 @@
+{
+  "machine": {
+    "node": "20.0.0"
+  },
+  "problems": [
+    "missing:pnpm"
+  ]
+}

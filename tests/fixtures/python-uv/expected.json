@@ -1,0 +1,8 @@
+{
+  "machine": {
+    "python": "3.13.0"
+  },
+  "problems": [
+    "missing:uv"
+  ]
+}

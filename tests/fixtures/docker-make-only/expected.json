@@ -1,0 +1,7 @@
+{
+  "machine": {},
+  "problems": [
+    "missing:make",
+    "missing:docker"
+  ]
+}

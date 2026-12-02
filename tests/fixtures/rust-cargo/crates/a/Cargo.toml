@@ -1,0 +1,3 @@
+[package]
+name = "a"
+rust-version.workspace = true

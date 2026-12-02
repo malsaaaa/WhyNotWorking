@@ -1,0 +1,9 @@
+{
+  "name": "g",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite"
+  }
+}

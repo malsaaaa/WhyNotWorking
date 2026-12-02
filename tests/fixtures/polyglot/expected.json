@@ -1,0 +1,10 @@
+{
+  "machine": {
+    "node": "18.0.0",
+    "npm": "10.0.0",
+    "python": "3.12.0"
+  },
+  "problems": [
+    "wrong-version:node"
+  ]
+}

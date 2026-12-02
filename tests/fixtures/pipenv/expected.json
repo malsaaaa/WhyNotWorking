@@ -1,0 +1,9 @@
+{
+  "machine": {
+    "python": "3.13.0"
+  },
+  "problems": [
+    "wrong-version:python",
+    "missing:pipenv"
+  ]
+}

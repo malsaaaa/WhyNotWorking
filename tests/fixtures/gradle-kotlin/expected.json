@@ -1,0 +1,8 @@
+{
+  "machine": {
+    "java": "17.0.9"
+  },
+  "problems": [
+    "wrong-version:java"
+  ]
+}
