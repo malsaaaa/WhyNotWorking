@@ -55,7 +55,7 @@ describe("friendly report (the default)", () => {
   });
   it("optional tools are explained, not alarming", async () => {
     const t = await friendly("node-docker", { node: "22.0.0", pnpm: "9.0.0" });
-    expect(t).toContain("Nothing is missing.");
+    expect(t).toContain("Your machine has everything this project needs.");
     expect(t).toMatch(/SKIP\s+Docker is not installed\. You only need it to run the project in containers/);
   });
   it("tells you when it could not find setup steps", async () => {

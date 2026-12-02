@@ -112,3 +112,20 @@ describe("notes about what wnw cannot check", () => {
     expect(await friendly("docker-make-only", { docker: "27.0.0" })).toMatch(/\nKeep in mind[\s\S]*Docker has to be open and running/);
   });
 });
+
+describe("the verdict is only 'ready' when nothing is left to set up", () => {
+  it("a machine that is fine but a project that is not installed yet", async () => {
+    const t = await friendly("py-entry", { python: "3.12.0" });
+    expect(t).toMatch(/Your machine has everything this project needs\. Now follow the steps below/);
+    expect(t).not.toMatch(/You are ready to start/);
+  });
+  it("a project whose packages are all installed", async () => {
+    const d = mkdtempSync(join(tmpdir(), "wnw-ready-"));
+    writeFileSync(join(d, "main.go"), "package main\n");
+    writeFileSync(join(d, "go.mod"), "module x\n\ngo 1.22\n");
+    const p = detect(d);
+    p.steps = p.steps.filter((s) => s.kind !== "install"); // as when everything is installed
+    const text = buildReport(p, await checkRequirements(p.requirements, async () => "1.22.0"), undefined, "win32", { color: false, width: 100 }).text;
+    expect(text).toMatch(/Nothing is missing\. You are ready to start the project/);
+  });
+});

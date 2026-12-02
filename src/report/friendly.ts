@@ -82,11 +82,13 @@ export function friendlyReport(d: FriendlyData, st: Style): string[] {
   out.push(`${st.bold("Checked:")} ${basename(project.dir)}  ${st.dim(project.dir)}`);
   out.push(`This project uses: ${project.ecosystems.map(nice).join(", ") || "nothing wnw recognises"}`, "");
   const checked = rows.length > 0 || !!env;
+  // "ready" is only true when nothing is left to install or build; otherwise the machine is fine but the project is not set up yet
+  const setupLeft = d.steps.some((s) => s.kind === "install" && s.installed?.state !== "yes");
   out.push(
     problems
       ? st.bold(st.red(`${problems} thing${problems > 1 ? "s" : ""} to fix before this project can run.`))
       : checked
-        ? st.bold(st.green("Nothing is missing. You are ready to start the project."))
+        ? st.bold(st.green(setupLeft ? "Your machine has everything this project needs. Now follow the steps below to set it up and run it." : "Nothing is missing. You are ready to start the project."))
         : st.bold(st.yellow(`I could not tell what this project needs, so I checked nothing.${project.readme ? ` Read ${project.readme}.` : ""}`)),
     "",
   );
