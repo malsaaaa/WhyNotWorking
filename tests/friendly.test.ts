@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkRequirements } from "../src/checks/check.js";
 import { checkEnv } from "../src/checks/env.js";
@@ -57,5 +60,17 @@ describe("friendly report (the default)", () => {
   });
   it("tells you when it could not find setup steps", async () => {
     expect(await friendly("readme-only", {})).toContain("could not work out the setup steps");
+  });
+});
+
+describe("nothing recognised", () => {
+  it("never claims the project is ready when nothing was checked", async () => {
+    const d = mkdtempSync(join(tmpdir(), "wnw-none-"));
+    const p = detect(d);
+    for (const mode of ["friendly", "short"] as const) {
+      const t = buildReport(p, [], undefined, "win32", { color: false, width: 80, mode }).text;
+      expect(t).not.toMatch(/ready|nothing is missing|nothing to fix/i);
+      expect(t).toMatch(/could not tell|nothing recognised/i);
+    }
   });
 });

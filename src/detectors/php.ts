@@ -1,0 +1,58 @@
+import { readdirSync } from "node:fs";
+import { validRange } from "semver";
+import type { Detector, Finding, Requirement, Step } from "../types.js";
+import { phpInstalled } from "./installed.js";
+import { has, read } from "./util.js";
+
+/** Composer constraints use "," or a space for AND; semver wants a space. Undefined if it is not a range semver understands. */
+const toRange = (c: unknown): string | undefined => {
+  if (typeof c !== "string") return undefined;
+  const r = c.replace(/,/g, " ").replace(/@\w+$/, "").trim();
+  return validRange(r) ? r : undefined;
+};
+
+const sqlDump = (dir: string) => readdirSync(dir).find((f) => /\.sql$/i.test(f));
+const hasRootPhp = (dir: string) => readdirSync(dir).some((f) => /\.php$/i.test(f));
+
+/**
+ * composer.json / .php-version / a root-level *.php file (plain PHP sites like XAMPP projects have no manifest).
+ * shortcut: PHP extensions (ext-*) are not probed, so a missing extension only shows up when the app runs.
+ */
+function php(dir: string, manifestOnly: boolean): Finding | null {
+  const raw = read(dir, "composer.json");
+  const pin = read(dir, ".php-version")?.trim();
+  if (raw === undefined && !pin && (manifestOnly || !hasRootPhp(dir))) return null;
+
+  const composer = raw === undefined ? {} : (JSON.parse(raw) as { require?: Record<string, string>; "require-dev"?: Record<string, string> });
+  const deps = Object.keys({ ...composer.require, ...composer["require-dev"] }).filter((k) => k !== "php" && !k.startsWith("ext-"));
+  const files = [raw !== undefined ? "composer.json" : undefined, pin ? ".php-version" : undefined].filter((f): f is string => !!f);
+  const requirements: Requirement[] = [
+    { tool: "php", range: toRange(composer.require?.php) ?? (pin && /^\d+(\.\d+)*$/.test(pin) ? `>=${pin}` : undefined), source: files[0] ?? "*.php files" },
+  ];
+  const steps: Step[] = [];
+
+  if (deps.length) {
+    requirements.push({ tool: "composer", source: "composer.json" });
+    const installed = phpInstalled(dir, has(dir, "composer.lock") ? "composer.lock" : undefined);
+    steps.push({ cmd: "composer install", kind: "install", source: "composer.json", ...(installed && { installed }) });
+  }
+  const dump = sqlDump(dir);
+  if (dump) {
+    requirements.push({ tool: "mysql", source: dump, optional: true }); // XAMPP bundles its own mysql, so it need not be on PATH
+    steps.push({
+      cmd: `mysql -u root -p DATABASE_NAME < ${dump}`,
+      kind: "run",
+      source: dump,
+      note: "create an empty database first, then import this file (or phpMyAdmin > Import)",
+    });
+  }
+  if (has(dir, "artisan")) steps.push({ cmd: "php artisan serve", kind: "run", source: "artisan" });
+  else if (has(dir, "index.php"))
+    steps.push({ cmd: "php -S localhost:8000", kind: "run", source: "index.php", note: "start the app, then open http://localhost:8000 (XAMPP's Apache works too)" });
+
+  return { ecosystem: "php", requirements, steps, files: [...files, ...(dump ? [dump] : [])] };
+}
+
+export const detectPhp: Detector = (dir) => php(dir, false);
+/** For sub-folders: only a real manifest counts, so a stray *.php file does not add requirements. */
+export const detectPhpManifest: Detector = (dir) => php(dir, true);

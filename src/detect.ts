@@ -8,11 +8,12 @@ import { detectRust } from "./detectors/rust.js";
 import { detectMake } from "./detectors/make.js";
 import { detectNode } from "./detectors/node.js";
 import { detectPython } from "./detectors/python.js";
+import { detectPhp, detectPhpManifest } from "./detectors/php.js";
 import { detectReadme } from "./detectors/readme.js";
 import type { Detector, Finding, Project } from "./types.js";
 
-const detectors = [detectNode, detectPython, detectJava, detectGo, detectRust, detectDocker, detectMake, detectEnv, detectReadme];
-const subDetectors: Detector[] = [detectNode, detectPython, detectJava, detectGo, detectRust];
+const detectors = [detectNode, detectPython, detectJava, detectGo, detectRust, detectPhp, detectDocker, detectMake, detectEnv, detectReadme];
+const subDetectors: Detector[] = [detectNode, detectPython, detectJava, detectGo, detectRust, detectPhpManifest];
 // Docker/make next to a real toolchain are a convenience, not a requirement.
 const AUX = new Set(["docker", "make"]);
 
@@ -56,6 +57,8 @@ function detectSubprojects(root: string, rootEcosystems: Set<string>, warnings: 
         warnings.push(`${rel}: ${(e as Error).message}`);
       }
       if (!f) continue;
+      // shortcut: nested composer.json under a PHP root is taken to be a bundled library (TCPDF), not a second app
+      if (f.ecosystem === "php" && rootEcosystems.has("php")) continue;
       const keepSteps = !rootEcosystems.has(f.ecosystem ?? "");
       out.push({
         ...f,

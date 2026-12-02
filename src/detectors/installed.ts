@@ -35,6 +35,16 @@ export function nodeInstalled(dir: string, lockfile?: string): Installed | undef
     : { state: "yes", note: "node_modules exists" };
 }
 
+/** vendor/ with an autoloader (composer writes it on every install); stale if composer.lock is newer. */
+export function phpInstalled(dir: string, lockfile?: string): Installed | undefined {
+  const at = mtime(join(dir, "vendor", "autoload.php"));
+  if (at === undefined) return undefined;
+  const lockAt = lockfile ? mtime(join(dir, lockfile)) : undefined;
+  return lockfile && lockAt !== undefined && lockAt > at + SLACK_MS
+    ? { state: "stale", note: `vendor is older than ${lockfile}` }
+    : { state: "yes", note: "vendor exists" };
+}
+
 // What a fresh venv already contains
 const BASE = /^(pip|setuptools|wheel|pkg_resources|_distutils_hack|distutils-precedence|__pycache__)|\.pth$/;
 

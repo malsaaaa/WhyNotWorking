@@ -7,7 +7,7 @@ import { wrap, type Style } from "./style.js";
 
 const NAMES: Record<string, string> = {
   node: "Node.js", python: "Python", java: "Java", go: "Go", rust: "Rust", docker: "Docker", maven: "Maven",
-  gradle: "Gradle", poetry: "Poetry", pipenv: "Pipenv", uv: "uv", make: "make", git: "Git", npm: "npm",
+  gradle: "Gradle", php: "PHP", composer: "Composer", mysql: "MySQL", poetry: "Poetry", pipenv: "Pipenv", uv: "uv", make: "make", git: "Git", npm: "npm",
   pnpm: "pnpm", yarn: "Yarn", bun: "Bun",
 };
 export const nice = (tool: string) => NAMES[tool] ?? tool;
@@ -16,6 +16,7 @@ export const nice = (tool: string) => NAMES[tool] ?? tool;
 const WHY_OPTIONAL: Record<string, string> = {
   docker: "run the project in containers",
   make: "use the project's make shortcuts",
+  mysql: "use MySQL from the command line (XAMPP and phpMyAdmin include their own)",
 };
 
 const ver = (v: string) => v.replace(/(\.0)+$/, ""); // 22.0.0 -> 22, 20.11.0 -> 20.11
@@ -79,10 +80,13 @@ export function friendlyReport(d: FriendlyData, st: Style): string[] {
 
   out.push(`${st.bold("Checked:")} ${basename(project.dir)}  ${st.dim(project.dir)}`);
   out.push(`This project uses: ${project.ecosystems.map(nice).join(", ") || "nothing wnw recognises"}`, "");
+  const checked = rows.length > 0 || !!env;
   out.push(
     problems
       ? st.bold(st.red(`${problems} thing${problems > 1 ? "s" : ""} to fix before this project can run.`))
-      : st.bold(st.green("Nothing is missing. You are ready to start the project.")),
+      : checked
+        ? st.bold(st.green("Nothing is missing. You are ready to start the project."))
+        : st.bold(st.yellow(`I could not tell what this project needs, so I checked nothing.${project.readme ? ` Read ${project.readme}.` : ""}`)),
     "",
   );
 

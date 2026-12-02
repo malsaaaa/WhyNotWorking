@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -88,4 +88,39 @@ describe("toSemverRange", () => {
     ["==3.10.*", "3.10.*"],
     [">=3.8,!=3.9.0", ">=3.8"],
   ])("%s -> %s", (a, b) => expect(toSemverRange(a)).toBe(b));
+});
+
+describe("php", () => {
+  it("plain XAMPP-style project: no manifest, php + optional mysql, import and serve steps", () => {
+    const p = fx("php-xampp");
+    expect(p.ecosystems).toEqual(["php"]);
+    expect(req(p, "php")[0].range).toBeUndefined();
+    expect(req(p, "mysql")[0].optional).toBe(true);
+    expect(p.steps.map((s) => s.cmd)).toEqual(["mysql -u root -p DATABASE_NAME < myhmsdb.sql", "php -S localhost:8000"]);
+  });
+
+  it("composer.json: php range, composer, install step, artisan serve; ext-* ignored", () => {
+    const p = fx("php-composer");
+    expect(req(p, "php")[0].range).toBe("^8.2");
+    expect(req(p, "composer")).toHaveLength(1);
+    expect(p.steps.map((s) => s.cmd)).toEqual(["composer install", "php artisan serve"]);
+  });
+
+  it("an empty composer.json ({}) needs no composer", () => {
+    const d = mkdtempSync(join(tmpdir(), "wnw-php-"));
+    writeFileSync(join(d, "composer.json"), "{}");
+    const p = detect(d);
+    expect(req(p, "php")).toHaveLength(1);
+    expect(req(p, "composer")).toHaveLength(0);
+  });
+});
+
+describe("php bundled libraries", () => {
+  it("a nested composer.json under a PHP root (e.g. TCPDF) adds no requirements", () => {
+    const d = mkdtempSync(join(tmpdir(), "wnw-lib-"));
+    writeFileSync(join(d, "index.php"), "<?php");
+    mkdirSync(join(d, "TCPDF"));
+    writeFileSync(join(d, "TCPDF", "composer.json"), '{"require":{"php":">=5.3.0"}}');
+    expect(req(detect(d), "php").map((r) => r.range)).toEqual([undefined]);
+  });
 });

@@ -28,6 +28,9 @@ const win: Table = {
     `nvm use ${t?.v ?? "lts"}`,
   ],
   go: () => ["winget install GoLang.Go"],
+  php: () => ["winget install PHP.PHP.8.4"],
+  composer: () => ["winget install Composer.Composer"],
+  mysql: () => ["winget install Oracle.MySQL"],
   rust: (_t, missing) =>
     missing ? ["winget install Rustlang.Rustup", "# open a NEW terminal, then:", "rustup default stable"] : ["rustup update"],
   python: (t) => [`winget install Python.Python.${pyMinor(t)}`],
@@ -43,6 +46,9 @@ const win: Table = {
 const mac: Table = {
   node: (t) => (t ? [`brew install node@${t.major}`, `brew link --overwrite node@${t.major}`] : ["brew install node"]),
   go: () => ["brew install go"],
+  php: () => ["brew install php"],
+  composer: () => ["brew install composer"],
+  mysql: () => ["brew install mysql"],
   rust: (_t, missing) => (missing ? ["brew install rustup", "rustup default stable"] : ["rustup update"]),
   python: (t) => [`brew install python@${pyMinor(t)}`],
   java: (t) => [`brew install --cask temurin@${jdk(t)}`],
@@ -58,6 +64,9 @@ const mac: Table = {
 const linux: Table = {
   node: (t) => [`nvm install ${t?.v ?? "--lts"}`, `nvm use ${t?.v ?? "--lts"}`],
   go: () => ["sudo apt install golang-go"],
+  php: () => ["sudo apt install php-cli"],
+  composer: () => ["sudo apt install composer"],
+  mysql: () => ["sudo apt install mysql-server"],
   rust: (_t, missing) =>
     missing ? ["sudo apt install rustc cargo", "# for a newer Rust, use rustup instead: https://rustup.rs"] : ["rustup update"],
   python: (t) => [`sudo apt install python${pyMinor(t)}`],
