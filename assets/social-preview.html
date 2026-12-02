@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Source of assets/social-preview.png (1280x640, GitHub's social preview size).
+     Regenerate: chrome --headless --screenshot=assets/social-preview.png --window-size=1280,640 assets/social-preview.html -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: radial-gradient(900px 500px at 85% 10%, #16233f 0%, #0b1120 60%);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #e2e8f0;
+    display: flex; align-items: center; padding: 0 72px; gap: 48px;
+  }
+  .left { flex: 1; min-width: 0; }
+  .logo { width: 132px; height: 132px; margin-bottom: 36px; display: block; }
+  h1 { font-size: 62px; line-height: 1.05; letter-spacing: -1.5px; white-space: nowrap; font-weight: 700; color: #f8fafc; }
+  h1 span { color: #38bdf8; }
+  p.tag { margin-top: 26px; font-size: 30px; line-height: 1.35; color: #94a3b8; max-width: 520px; }
+  .pill { display: inline-block; margin-top: 34px; padding: 10px 20px; border-radius: 999px;
+          background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
+          font: 600 24px Consolas, "Cascadia Mono", monospace; }
+  .pill b { color: #fbbf24; }
+  .term { width: 540px; border-radius: 18px; background: #0b1120; border: 1px solid #334155;
+          box-shadow: 0 30px 80px rgba(0,0,0,.55); overflow: hidden; flex: none; }
+  .bar { height: 44px; background: #111a2e; display: flex; align-items: center; gap: 9px; padding: 0 18px; border-bottom: 1px solid #1e293b; }
+  .bar i { width: 13px; height: 13px; border-radius: 50%; background: #334155; display: block; }
+  .body { padding: 26px 28px 30px; font: 19px/1.7 Consolas, "Cascadia Mono", monospace; white-space: pre; }
+  .dim { color: #64748b; } .cmd { color: #38bdf8; } .ok { color: #4ade80; } .fix { color: #f87171; } .skip { color: #fbbf24; }
+  .hl { color: #f1f5f9; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <svg class="logo" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#0B1120"/></linearGradient></defs>
+      <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#bg)"/>
+      <rect x="12" y="12" width="232" height="232" rx="56" fill="none" stroke="#334155" stroke-width="3"/>
+      <polyline points="64,92 108,128 64,164" fill="none" stroke="#38BDF8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M138 104 C138 74 184 74 184 106 C184 128 160 128 160 150" fill="none" stroke="#FBBF24" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="160" cy="182" r="11" fill="#FBBF24"/>
+    </svg>
+    <h1>Why<span>Not</span>Working</h1>
+    <p class="tag">Cloned a repo and it won't run? Find out what's missing and how to fix it.</p>
+    <div class="pill">npm i -g <b>why-not-working</b></div>
+  </div>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body"><span class="dim">$</span> <span class="cmd">wnw</span>
+
+<span class="hl">2 things to fix before this project can run.</span>
+
+  <span class="ok">OK</span>    Node.js 22.14.0 is installed
+  <span class="fix">FIX</span>   pnpm is not installed
+  <span class="fix">FIX</span>   Your .env file is missing 3 settings
+  <span class="skip">SKIP</span>  Docker is not installed (optional)
+
+<span class="hl">What to do, in this order</span>
+  1. Install pnpm 9.1.0
+       <span class="cmd">npm install -g pnpm@9.1.0</span>
+  2. Add the missing settings to .env
+       <span class="cmd">notepad .env</span></div>
+  </div>
+</body>
+</html>
