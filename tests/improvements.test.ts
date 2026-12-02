@@ -96,3 +96,19 @@ describe("python entry point and example config", () => {
     expect(await friendly("py-entry", { python: "3.12.0" })).toMatch(/docker compose up --build\s+# start everything in Docker containers \(an alternative/);
   });
 });
+
+describe("notes about what wnw cannot check", () => {
+  it("android: says the SDK is needed", () => {
+    expect(fx("android-lib").notes.join(" ")).toMatch(/Android SDK/);
+    expect(fx("java-modules").notes).toEqual([]);
+  });
+  it("rust on windows: build tools, only when rust must be installed", async () => {
+    expect(await friendly("rust-cargo", {})).toMatch(/Visual Studio C\+\+ Build Tools/);
+    expect(await friendly("rust-cargo", { rust: "1.90.0" })).not.toMatch(/Build Tools/);
+  });
+  it("docker: must be running; optional and missing docker stays quiet", async () => {
+    expect(await friendly("node-docker", { node: "20.0.0", pnpm: "9.1.0", docker: "27.0.0" })).toMatch(/If you run the project with Docker: Docker has to be open and running/);
+    expect(await friendly("node-docker", { node: "20.0.0", pnpm: "9.1.0" })).not.toMatch(/open and running/);
+    expect(await friendly("docker-make-only", { docker: "27.0.0" })).toMatch(/\nKeep in mind[\s\S]*Docker has to be open and running/);
+  });
+});

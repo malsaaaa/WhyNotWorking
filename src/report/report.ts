@@ -102,6 +102,21 @@ export interface ReportOptions {
 
 const runnable = (cmds: string[]) => cmds.filter((c) => !c.startsWith("#"));
 
+/** Things that depend on the tool's check result and that wnw cannot see for itself. */
+function toolNotes(rows: Row[], platform: NodeJS.Platform): string[] {
+  const out: string[] = [];
+  const row = (t: string) => rows.find((r) => r.tool === t);
+  const rust = row("rust");
+  if (rust && (rust.status === "missing" || rust.status === "wrong-version") && platform === "win32") {
+    out.push('On Windows, Rust also needs the Visual Studio C++ Build Tools to compile anything. If "cargo build" complains about a missing linker (link.exe), install them from https://visualstudio.microsoft.com/visual-cpp-build-tools/ and choose "Desktop development with C++".');
+  }
+  const docker = row("docker");
+  if (docker && !(docker.optional && docker.status === "missing")) {
+    out.push(`${docker.optional ? "If you run the project with Docker: " : ""}Docker has to be open and running, not just installed (on Windows and macOS, start Docker Desktop). wnw cannot check this.`);
+  }
+  return out;
+}
+
 export function buildReport(
   project: Project,
   checks: CheckResult[],
@@ -111,6 +126,7 @@ export function buildReport(
 ): { text: string; ok: boolean; plan: PlanItem[] } {
   const st = makeStyle(opts);
   const rows = group(checks);
+  project = { ...project, notes: [...project.notes, ...toolNotes(rows, platform)] };
   const required = rows.filter((r) => needsFix(r) && !r.optional);
   const optional = rows.filter((r) => needsFix(r) && r.optional);
   const paintTag = (tag: string) => {

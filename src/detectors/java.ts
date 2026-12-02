@@ -37,5 +37,8 @@ export const detectJava: Detector = (dir) => {
     requirements.push({ tool, source: manifest });
     steps.push({ cmd: pom ? "mvn install" : "gradle build", kind: "build", source: manifest });
   }
-  return { ecosystem: "java", requirements, steps, files: [manifest] };
+  const notes = /\bcom\.android\.|^\s*android\s*\{/m.test(text)
+    ? ["This is an Android project. Besides Java it needs the Android SDK (the easy way is to install Android Studio, which includes it) and ANDROID_HOME or a local.properties file that points to it. wnw cannot check this."]
+    : [];
+  return { ecosystem: "java", requirements, steps, notes, files: [manifest] };
 };
